@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacothérapie néphro-urologie · MSP 216</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de révision clinique, calme et précis, comme celui de MSP 115
+   IDEA: un parcours thérapeutique, étape par étape, qui ouvre des fiches de médicaments
+   PICTURE: les cartes d'étapes numérotées avec leurs médicaments cliquables
+   COLOUR and TYPE: en-tête sarcelle profond, fond gris-bleu clair, cartes menthe; Inter
+   LAYOUT: onglets par chapitre, sous-onglets par situation, fiches en 4 sections */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f8,#0f1d24);--ink:light-dark(#173042,#e3eef0);--muted:light-dark(#4f6470,#9fb4bb);
+--head:light-dark(#113b4b,#0a2a36);--card:light-dark(#ffffff,#152831);--line:light-dark(#e1e9ec,#24404b);
+--mint:light-dark(#eef7f4,#173731);--mintline:light-dark(#cfe7df,#2b5a50);--teal:light-dark(#1b6f68,#5cc2b5);
+--tealbg:light-dark(#1b6f68,#2a8a80);--warn:light-dark(#fff6e5,#33291a);--warnline:#e0a33a;--rose:light-dark(#b8414f,#f08c97);--roseb:light-dark(#fdecee,#3a1f24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px) clamp(24px,3vw,36px)}
+.kick{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--teal)}
+header .kick{color:#8fd3c7}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:10px 0 14px;max-width:24ch;text-wrap:balance}
+header p{max-width:62ch;margin:0;color:#d6e7ea;font-size:15px}
+main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.tab,.btn{font:600 14px Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--tealbg);color:#fff;border-color:var(--tealbg)}
+.sub .tab{font-size:15px;border-color:var(--mintline);color:var(--teal)}
+.sub .tab[aria-selected=true]{color:#fff}
+.tab:focus-visible,.btn:focus-visible,.drug:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warnline);outline-offset:2px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:4px 0 10px}
+h3{font-size:22px;line-height:1.2;margin:6px 0 10px}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 18px}
+.note{background:var(--warn);border-left:4px solid var(--warnline);border-radius:6px;padding:14px 18px;margin:0 0 22px}
+.alert{background:var(--roseb);border-left:4px solid var(--rose);border-radius:6px;padding:12px 16px;margin:14px 0 0;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.stepn{display:flex;align-items:center;gap:10px}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.card p{color:var(--muted);margin:0 0 14px}
+.drug{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--mint);border:1px solid var(--mintline);border-radius:10px;padding:13px 16px;margin:10px 0 0;color:var(--ink);font:inherit;cursor:pointer}
+.drug:hover{border-color:var(--teal)}
+.drug b{display:block;font-size:17px}.drug small{color:var(--muted);font-size:14px;display:block;line-height:1.4}
+.drug .go{color:var(--teal);font-weight:700;font-size:14px;white-space:nowrap}
+.drug.plain{cursor:default;background:transparent;border-style:dashed}
+.foot{font-size:14px;color:var(--muted);margin-top:14px}
+.src{font-size:13px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.fiche{max-width:900px}
+.fiche .card{margin-bottom:18px}
+.box{background:var(--mint);border-radius:10px;padding:14px 18px;margin-top:6px}
+.retenir{background:var(--roseb);border-radius:10px;padding:14px 18px;margin-top:12px}
+figure{margin:16px 0 0}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+ul.l{margin:6px 0 0;padding-left:20px}ul.l li{margin:4px 0}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--bg)}
+summary{cursor:pointer;padding:13px 16px;font-weight:600;min-height:44px}
+details>div{padding:0 16px 14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.grid .card{padding:18px 20px;display:flex;flex-direction:column}
+.grid .card p{font-size:15px;flex:1}
+.grid a{color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline}
+input[type=search]{font:16px Inter,system-ui,sans-serif;width:min(100%,400px);padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--teal);font-size:14px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+.empty{color:var(--muted)}
+@media(max-width:600px){.card{padding:18px}.drug b{font-size:16px}table{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#view{animation:f .25s ease}@keyframes f{from{opacity:.4;transform:translateY(4px)}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kick">OUTIL DE RÉVISION · MSP 216</div>
+  <h1>Pharmacothérapie en néphrologie et urologie</h1>
+  <p>Parcourez les étapes du traitement et retrouvez les médicaments associés, à partir du document de révision du Club de pharmacothérapie et des lectures APP et APÉ du regroupement.</p>
+</header>
+<main>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Chapitres"></nav>
+  <div id="view"></div>
+</main>
+<script>
+{
+/* ---------------- FICHES ---------------- */
+const D = {
+thiazides:{n:"Diurétiques thiazidiques",k:"ŒDÈME · LITHIASE · NATRÉMIE",s:"HCTZ, chlorthalidone, indapamide, métolazone. Prévention des calculs si hypercalciurie; cause fréquente d’hyponatrémie.",
+ place:"Prévention de la récidive de lithiase en présence d’hypercalciurie. Ajoutés à un diurétique de l’anse en cas de résistance (blocage d’un 2ᵉ segment du néphron). Option dans le DI néphrogénique.",
+ pt:"Perdent leur efficacité si le DFG < 30 mL/min. Surveiller la natrémie, la kaliémie et la volémie.",
+ ma:"Inhibent le cotransporteur Na⁺-Cl⁻ (NCC) du tubule contourné distal. Moins puissants que l’anse : la majorité du Na est réabsorbée avant ce segment et le tubule collecteur compense en partie. Sur le calcium : la contraction volémique ↑ la réabsorption proximale de Ca, et ils ↑ la réabsorption distale (échangeur Na⁺-Ca²⁺, Ca²⁺-ATPase) → ↓ calciurie.",
+ img:"diapo19",
+ es:"Hyponatrémie (surtout avec les thiazides), hypokaliémie, hypomagnésémie, alcalose métabolique, hyperuricémie, hypercalcémie, hypovolémie, allergie (dérivés des sulfamides).",
+ ret:"Hyponatrémie : ils ↓ l’excrétion d’eau libre (segment de dilution) alors que la capacité de concentrer l’urine reste entière. Prise en charge : arrêt du diurétique + réhydratation lente. Corriger l’hypoK induite (↓ citrate urinaire).",
+ q:[["Où agissent les thiazides et quel transporteur bloquent-ils?","Tubule contourné distal; cotransporteur Na⁺-Cl⁻ (NCC)."],["Pourquoi causent-ils plus d’hyponatrémie que les diurétiques de l’anse?","Ils bloquent le segment de dilution (↓ excrétion d’eau libre) mais laissent intacte la capacité de concentrer l’urine; l’eau est réabsorbée sous l’effet de l’ADH."],["Comment ↓-ils le risque de calculs calciques?","↑ réabsorption proximale (contraction volémique) et distale du Ca → ↓ calciurie."]],
+ src:"APÉ Œdème – Précis de pharmacologie, ch. 23; APP Œdème – Brenner & Rector, ch. 8 et Néphrologie, ch. 6; APÉ Hématurie – Shastri et al., AJKD 2023."},
+anse:{n:"Diurétiques de l’anse",k:"ŒDÈME · NATRÉMIE",s:"Furosémide, bumétanide, torsémide, acide éthacrynique. Les plus puissants et les plus prescrits pour l’œdème.",
+ place:"Pierre angulaire du traitement de l’hypervolémie (réduction progressive de l’œdème). SIADH en 2ᵉ ligne (faible dose + NaCl). Hyponatrémie hypervolémique avec restriction hydrosodée.",
+ pt:"Doivent être sécrétés par le tubule proximal pour agir : en IR, ↑ la dose. Furosémide : courte demi-vie, souvent 2 fois/jour. Résistance : ↑ dose, voie IV, + thiazide.",
+ ma:"Bloquent le cotransporteur Na⁺-K⁺-2Cl⁻ (NKCC2) de l’anse ascendante large de Henle (liaison compétitive au site du Cl⁻). Ce segment réabsorbe ≈ 25 % du Na filtré. Ils abolissent le potentiel positif de la lumière → ↓ réabsorption paracellulaire de Mg²⁺ et Ca²⁺.",
+ img:"diapo20",
+ es:"Hypovolémie, hypokaliémie (la plus fréquente), hypomagnésémie, alcalose métabolique, hyperuricémie, ototoxicité (surtout acide éthacrynique, + aminosides), allergie aux sulfamides. ↑ calciurie.",
+ ret:"Hypernatrémie : ils ↓ la capacité de concentrer l’urine → perte d’eau > perte de Na, surtout si l’accès à l’eau est difficile.",
+ q:[["Quel transporteur les diurétiques de l’anse bloquent-ils?","Le NKCC2 de l’anse ascendante large de Henle."],["Pourquoi peuvent-ils causer une hypernatrémie?","Ils ↓ le gradient médullaire et la capacité de concentrer l’urine; si le patient ne boit pas assez, l’eau perdue n’est pas remplacée."],["Pourquoi faut-il ↑ la dose en insuffisance rénale?","Ils doivent être sécrétés dans la lumière par le tubule proximal pour agir."]],
+ src:"APÉ Œdème – Précis de pharmacologie, ch. 23; APP Œdème – Brenner & Rector, ch. 8, Guyton ch. 29, Guide pratique de médecine interne."},
+amiloride:{n:"Amiloride et triamtérène",k:"ÉPARGNEURS DE K⁺ · BLOQUEURS ENaC",s:"Diurétiques faibles combinés aux thiazides pour éviter l’hypokaliémie; amiloride dans le DI dû au lithium.",
+ place:"Combinés aux thiazides pour éviter l’hypokaliémie. Amiloride : syndrome de Liddle, DI néphrogénique dû au lithium.",
+ pt:"Risque d’hyperkaliémie ↑ : IR, personne âgée, diabète, IC, IECA/ARA, AINS, β-bloquants.",
+ ma:"Bloquent le canal sodique épithélial (ENaC) apical de la cellule principale du tubule collecteur. Le Na reste dans la lumière, qui ne devient pas négative → ↓ gradient électrique favorisant la sécrétion de K⁺. Diurétiques faibles (≈ 1–3 % du Na filtré).",
+ img:"diapo21",
+ es:"Hyperkaliémie. Triamtérène : lithiase.",
+ ret:"Ne pas associer sans surveillance à d’autres Rx hyperkaliémiants.",
+ q:[["Où agit l’amiloride?","Sur l’ENaC de la cellule principale du tubule collecteur."],["Pourquoi l’amiloride ↓-t-il la sécrétion de K⁺?","La lumière ne devient pas négative, donc le gradient électrique qui pousse le K⁺ hors de la cellule diminue."]],
+ src:"APÉ Œdème – Précis de pharmacologie, ch. 23; APP Œdème – Brenner & Rector, ch. 8."},
+spiro:{n:"Spironolactone, éplérénone, finérénone",k:"ÉPARGNEURS DE K⁺ · ANTAGONISTES DE L’ALDOSTÉRONE",s:"1re ligne dans la cirrhose avec ascite; ↓ mortalité dans l’IC à FE réduite; finérénone dans l’IRC du diabète.",
+ place:"Cirrhose avec ascite (spironolactone ± furosémide). IC à FE réduite (↓ hospitalisations et mortalité). Finérénone (non stéroïdien) : approuvé pour ralentir l’IRC du diabète.",
+ pt:"En IR, la spironolactone peut causer une hyperkaliémie : prudence et suivi du K⁺.",
+ ma:"L’aldostérone (récepteur cytoplasmique) ↑ la pompe Na⁺/K⁺-ATPase et les canaux Na⁺ et K⁺. Antagonistes compétitifs → natriurèse et rétention de K⁺. Éplérénone plus spécifique; efficacité proportionnelle au taux d’aldostérone.",
+ img:"diapo21",
+ es:"Hyperkaliémie; gynécomastie (spironolactone).",
+ ret:"Fait partie des Rx hyperkaliémiants à soupeser en IRC.",
+ q:[["Pourquoi l’efficacité de la spironolactone dépend-elle de l’aldostérone?","C’est un antagoniste compétitif : il n’a d’effet que si l’aldostérone stimule le récepteur."],["Quel effet indésirable est propre à la spironolactone?","La gynécomastie."]],
+ src:"APÉ Œdème – Précis de pharmacologie, ch. 23; APP Œdème – Brenner & Rector, ch. 8; APÉ IR – Néphrologie, ch. 10."},
+ieca:{n:"IECA et ARA",k:"GLOMÉRULONÉPHRITE · PROTÉINURIE · IR",s:"Pierre angulaire du traitement des maladies glomérulaires; ↓ protéinurie; peuvent ↓ le DFG et causer une hyperkaliémie.",
+ place:"1er choix dans la protéinurie (diabétique avec microalbuminurie/protéinurie, non diabétique avec protéinurie). Traitement symptomatique des glomérulonéphrites. IC à FE réduite.",
+ pt:"Si déshydratation, IRC avancée ou sténose de l’artère rénale : ↓ DFG inacceptable (> 25 %) → cesser temporairement. L’atteinte de la cible de TA compte plus que le choix de l’agent.",
+ ma:"L’angiotensine II contracte préférentiellement l’artériole efférente, ce qui maintient la pression glomérulaire et entretient l’hyperfiltration. IECA (↓ formation d’Ang II) / ARA (bloquent le récepteur) → dilatation efférente → ↓ pression intraglomérulaire → ↓ protéinurie et retard de l’IR terminale; mais aussi ↓ DFG à court terme.",
+ img:"diapo36",
+ es:"Hyperkaliémie (principal effet secondaire) : ↓ synthèse d’aldostérone → ↓ sécrétion tubulaire de K⁺. ↓ DFG. Le risque ↑ avec IR, diabète (hypoaldostéronisme hyporéninémique), IC, épargneurs de K⁺ et AINS.",
+ ret:"Patient déshydraté (gastro-entérite, fièvre) : cesser temporairement.",
+ q:[["Sur quelle artériole l’angiotensine II agit-elle surtout?","L’artériole efférente."],["Pourquoi les IECA ↓-ils la protéinurie?","La dilatation efférente ↓ la pression intraglomérulaire."],["Par quel mécanisme causent-ils une hyperkaliémie?","↓ aldostérone → ↓ sécrétion tubulaire de K⁺."]],
+ src:"APÉ IR – Guyton ch. 27, Néphrologie ch. 10–11; APÉ Hématurie – Néphrologie ch. 11; APÉ Œdème – Précis de pharmacologie, ch. 23."},
+ains:{n:"AINS",k:"MÉDICAMENT À RISQUE · IR · ŒDÈME",s:"Peuvent ↓ fortement le DFG, causer une hyperkaliémie et de l’œdème; contre-indiqués en IRC.",
+ place:"Médicament à reconnaître et à retirer : en IRC, ils bloquent les mécanismes compensateurs. Antalgie de la colique néphrétique selon le contexte (voir lithiase).",
+ pt:"Risque surtout si déplétion volémique, post-opératoire, IC, cirrhose ou IRC (les néphrons restants dépendent des prostaglandines).",
+ ma:"Les prostaglandines (PGE₂, PGI₂) dilatent l’artériole afférente et s’opposent à la vasoconstriction (sympathique, angiotensine II). Les AINS inhibent leur synthèse → vasoconstriction afférente non contrebalancée → ↓ significative du DFG, parfois irréversible.",
+ img:"diapo37",
+ es:"↓ DFG, hyperkaliémie, rétention sodée et œdème (aggravent l’expansion volémique).",
+ ret:"Contre-indiqués / fortement déconseillés en IRC.",
+ q:[["Quel est le rôle des prostaglandines sur l’artériole afférente?","Elles la dilatent et protègent le DFG quand la perfusion rénale baisse."],["Nommez deux situations où les AINS sont particulièrement dangereux pour le rein.","Déplétion volémique, IC, cirrhose, IRC, post-op."]],
+ src:"APÉ IR – Guyton ch. 27, Néphrologie ch. 10; APP Œdème – Harrison ch. 41, Brenner & Rector ch. 8."},
+sglt2:{n:"Inhibiteurs du SGLT2 (gliflozines)",k:"NÉPHROPROTECTION · IC",s:"↓ hyperfiltration et albuminurie via le rétrocontrôle tubuloglomérulaire; bénéfice aussi en IRC non diabétique et en IC.",
+ place:"Prévention de la progression de l’IR (diabétique ou non), IC à FE réduite (léger effet diurétique, ↓ mortalité).",
+ pt:"Glycosurie et polyurie; peuvent causer une diurèse osmotique (hypernatrémie).",
+ ma:"Dans le diabète, ↑ réabsorption glucose-Na au tubule proximal (SGLT2, S1–S2) → ↓ NaCl à la macula densa → dilatation afférente → hyperfiltration. Les iSGLT2 bloquent le SGLT2 (et l’échangeur Na⁺-H⁺) → ↑ NaCl à la macula densa → rétrocontrôle tubuloglomérulaire → constriction afférente (adénosine) → ↓ pression glomérulaire.",
+ img:"diapo41",
+ es:"Glycosurie, polyurie, légère ↓ TA, diurèse osmotique.",
+ ret:"Le texte Renal Physiology parle d’« inhibition du RTG »; Guyton et Brenner décrivent une activation du RTG par ↑ NaCl à la macula densa.",
+ q:[["Pourquoi le diabète cause-t-il une hyperfiltration?","↑ réabsorption proximale de Na avec le glucose → ↓ NaCl à la macula densa → dilatation afférente."],["Comment les iSGLT2 ↓-ils la pression glomérulaire?","↑ NaCl à la macula densa → rétrocontrôle tubuloglomérulaire → constriction afférente."]],
+ src:"APÉ IR – Guyton ch. 27; APP Œdème – Brenner & Rector ch. 8, Guide pratique; APÉ Œdème – Renal Physiology ch. 2."},
+citrate:{n:"Citrate de potassium",k:"LITHIASE · PRÉVENTION",s:"Inhibiteur endogène de la cristallisation; alcalinise l’urine (calculs d’acide urique).",
+ place:"Hypocitraturie; calculs d’acide urique (viser un pH urinaire de 6,5–7).",
+ pt:"Surveiller le K⁺ si IR. Le K est préféré au Na (le Na ↑ la calciurie).",
+ ma:"Le citrate forme un sel soluble avec le Ca (limite la liaison Ca-oxalate et Ca-phosphate) et inhibe directement l’agrégation des cristaux. Les sels alcalins ↑ la citraturie et alcalinisent l’urine.",
+ img:"diapo8",
+ es:"Hyperkaliémie possible en IR.",
+ ret:"pH urinaire > 7 → risque de calculs de phosphate de Ca.",
+ q:[["Quels sont les deux effets du citrate contre les calculs calciques?","Sel soluble avec le Ca + inhibition de l’agrégation des cristaux."],["Pourquoi préférer le sel de K au sel de Na?","Le Na ↑ la calciurie."]],
+ src:"APÉ Hématurie – Shastri et al., AJKD 2023."},
+allopurinol:{n:"Allopurinol",k:"LITHIASE · PRÉVENTION",s:"Inhibiteur de la xanthine oxydase; si hyperuricosurie.",
+ place:"Calculs d’oxalate de Ca avec hyperuricosurie; calculs d’acide urique qui récidivent malgré l’alcalinisation de l’urine.",
+ pt:"Choisir selon le bilan métabolique du calcul.",
+ ma:"Inhibiteur de la xanthine oxydase.",
+ img:"diapo8",
+ es:"Non détaillés dans les références fournies.",
+ ret:"Indication = hyperuricosurie.",
+ q:[["Quelle enzyme l’allopurinol inhibe-t-il?","La xanthine oxydase."],["Pour quels calculs l’envisager?","Oxalate de Ca avec hyperuricosurie; acide urique récidivant malgré l’alcalinisation."]],
+ src:"APÉ Hématurie – Shastri et al., AJKD 2023."},
+alpha:{n:"Alpha-1-bloquants",k:"HBP · EXPULSION DES CALCULS",s:"Tamsulosine, alfuzosine, silodosine, térazosine, doxazosine. Relâchent le muscle lisse.",
+ place:"HBP : problème « dynamique », traitement médical en premier lieu. Lithiase : thérapie expulsive des calculs urétéraux distaux ≥ 5 mm (efficacité controversée).",
+ pt:"Calcul < 8 mm avec douleur soulagée par un antalgique oral : traitement conservateur possible.",
+ ma:"Relâchent le muscle lisse de la prostate, du col vésical et de l’uretère distal → dilatation et évacuation.",
+ img:"",
+ es:"Non détaillés dans les références fournies.",
+ ret:"Nausées réfractaires, douleur non soulagée = indication d’intervention.",
+ q:[["Quel type de problème de l’HBP les α-bloquants traitent-ils?","Le problème « dynamique » (tonus du muscle lisse)."],["Comment aident-ils à expulser un calcul?","Ils relâchent le col vésical et l’uretère distal."]],
+ src:"APP Hématurie – ch. 17 « Tumeurs urologiques », ch. 15 « Lithiase urinaire », Comprehensive Clinical Nephrology ch. 63."},
+ari:{n:"Inhibiteurs de la 5-α-réductase",k:"HBP",s:"Finastéride, dutastéride. Réduisent la taille de la prostate.",
+ place:"HBP : problème « mécanique » (volume de la prostate).",
+ pt:"↓ l’APS d’environ 50 % : doubler la valeur d’APS après ≥ 6 mois de traitement.",
+ ma:"Réduisent la taille de la prostate.",
+ img:"",
+ es:"Non détaillés dans les références fournies.",
+ ret:"Interpréter l’APS en conséquence.",
+ q:[["Comment interpréter l’APS d’un patient sous finastéride depuis 1 an?","Le multiplier par 2."]],
+ src:"APP Hématurie – ch. 17; Le Médecin du Québec (APS)."},
+nifedipine:{n:"Nifédipine",k:"LITHIASE · ŒDÈME",s:"BCC utilisé comme thérapie expulsive; les dihydropyridines causent de l’œdème.",
+ place:"Autre thérapie médicale expulsive des calculs urétéraux.",
+ pt:"Les BCC dihydropyridines figurent parmi les causes médicamenteuses d’œdème.",
+ ma:"Dilatation préférentielle des artérioles de résistance sans réflexe myogénique → pression transmise aux capillaires → œdème.",
+ img:"",es:"Œdème des membres inférieurs.",ret:"Rechercher les BCC à l’anamnèse d’un œdème.",
+ q:[["Pourquoi la nifédipine cause-t-elle de l’œdème?","Elle dilate les artérioles de résistance sans réflexe myogénique; la pression est transmise aux capillaires."]],
+ src:"APP Hématurie – Comprehensive Clinical Nephrology ch. 63; APP Œdème – Brenner & Rector ch. 8, Harrison ch. 41."},
+cortico:{n:"Corticostéroïdes",k:"GLOMÉRULONÉPHRITE · TRAITEMENT SPÉCIFIQUE",s:"Lésions glomérulaires minimes, HSF, GN rapidement progressive, membraneuse, lupus.",
+ place:"Lésions glomérulaires minimes (répondent généralement), une partie des HSF. GN rapidement progressive : traitement précoce et énergique avec immunosuppresseurs ± échanges plasmatiques. GN membraneuse et lupus : + immunosuppresseur. À haute dose : effets auto-immuns de l’immunothérapie (PD-1/PD-L1); prémédication avant contraste si risque allergique.",
+ pt:"Causent aussi de l’œdème (↑ réabsorption rénale de Na⁺).",
+ ma:"Mécanisme d’action moléculaire non détaillé dans les références fournies.",
+ img:"diapo6",
+ es:"Rétention de Na et œdème. Autres effets secondaires à haute dose : non détaillés dans les références fournies.",
+ ret:"Traitement spécifique (immunologique), à distinguer du traitement symptomatique (IECA/ARA, diurétiques).",
+ q:[["Quelle glomérulopathie répond généralement à la corticothérapie?","Les lésions glomérulaires minimes."],["Avec quoi associe-t-on les corticoïdes dans la GN rapidement progressive?","Immunosuppresseurs ± échanges plasmatiques."]],
+ src:"APÉ Hématurie / APÉ IR – Néphrologie ch. 11; APP Hématurie – ch. 17 et ch. 5; APP Œdème – Harrison ch. 41."},
+immuno:{n:"Immunosuppresseurs et rituximab",k:"GLOMÉRULONÉPHRITE · TRAITEMENT SPÉCIFIQUE",s:"Associés aux corticoïdes; rituximab (anti-CD20) de plus en plus utilisé.",
+ place:"GN rapidement progressive, GN membraneuse (si syndrome néphrotique persistant ou IR), lupus. Rituximab : anti-lymphocytes B.",
+ pt:"Le syndrome néphrotique ↑ le risque infectieux : vaccination préventive.",
+ ma:"Anti-lymphocytes B (anti-CD20) pour le rituximab; autres mécanismes non détaillés dans les références.",
+ img:"",es:"Non détaillés dans les références fournies.",ret:"Toujours associés à un traitement symptomatique.",
+ q:[["Quelle est la cible du rituximab?","Le CD20 des lymphocytes B."]],
+ src:"APÉ Hématurie / APÉ IR – Néphrologie ch. 11."},
+ddavp:{n:"DDAVP (desmopressine)",k:"NATRÉMIE · DIABÈTE INSIPIDE",s:"Analogue de l’ADH agissant sur V2; traite le DI central; peut causer une hyponatrémie.",
+ place:"DI central. Épreuve au DDAVP (DI central : ↑ osmolarité urinaire ≈ 50 %; néphrogénique : peu ou pas de réponse). Freiner une correction trop rapide d’une hyponatrémie (avec D5 %, avec un expert).",
+ pt:"Voies : injection, spray nasal, orale. Éviter les apports d’eau exagérés.",
+ ma:"Analogue synthétique de l’ADH à longue action, sélectif des récepteurs V2 → ↑ perméabilité à l’eau des tubules distaux tardifs et collecteurs → urine concentrée, ↓ diurèse.",
+ img:"diapo24",
+ es:"Rétention d’eau et hyponatrémie si l’ingestion d’eau est exagérée. Le DDAVP est une cause médicamenteuse de SIADH.",
+ ret:"Retard psychomoteur / énurésie : non couvert par les références fournies.",
+ q:[["Sur quel récepteur agit le DDAVP?","V2."],["Quel résultat de l’épreuve au DDAVP oriente vers un DI néphrogénique?","Peu ou pas d’↑ de l’osmolarité urinaire."],["Quel est l’effet secondaire principal?","Hyponatrémie par rétention d’eau."]],
+ src:"APP Œdème – Guyton ch. 29, Néphrologie ch. 6, Guide pratique de médecine interne."},
+lithium:{n:"Lithium",k:"MÉDICAMENT EN CAUSE · DI NÉPHROGÉNIQUE",s:"Cause la plus fréquente de DI néphrogénique → hypernatrémie; aussi néphrotoxique.",
+ place:"Médicament à reconnaître : polyurie et hypernatrémie chez un patient bipolaire.",
+ pt:"L’hypernatrémie survient si l’apport d’eau ne compense pas (bébé, conscience altérée, immobilisation). Traitement : amiloride (si toxicité au lithium), thiazide, diète faible en Na.",
+ ma:"Altère la capacité des tubules distaux et collecteurs à répondre à l’ADH → grande quantité d’urine diluée (< 300 mmol/kg) → déshydratation.",
+ img:"diapo22",
+ es:"DI néphrogénique, hypernatrémie, néphrotoxicité (IRC).",
+ ret:"Fait partie des agents néphrotoxiques à retirer ou surveiller en IRC.",
+ q:[["Quelle est la cause la plus fréquente de DI néphrogénique?","Le lithium."],["Quel diurétique aide en cas de toxicité au lithium?","L’amiloride."]],
+ src:"APP Œdème – Néphrologie ch. 6, Guyton ch. 29, Guide pratique; APÉ IR – Néphrologie ch. 10."},
+solutes:{n:"Solutés : NaCl 0,9 %, 3 %, 0,45 %, D5 %",k:"NATRÉMIE · VOLÉMIE",s:"Choisir le soluté selon la volémie et la natrémie.",
+ place:"NaCl 0,9 % : hypoNa hypovolémique; hyperNa avec contraction sévère (d’abord). NaCl 3 % : hypoNa symptomatique (150 mL en 20 min, viser +5 mmol/L). NaCl 0,45 % et D5 % : déficit en eau (hyperNa).",
+ pt:"Pas de salin chez l’œdémateux (↑ expansion). Éviter les solutés hypotoniques en post-op ou dans le SIADH (ADH ↑). D5 % : max 300 mL/h.",
+ ma:"NaCl 0,9 % reste extracellulaire et restaure le LEC. NaCl 3 % ↑ rapidement la natrémie. D5 % : le glucose est métabolisé → eau libre seulement. Restriction hydrique (SIADH) : sans apport d’eau, l’excès d’ADH ne cause pas de rétention.",
+ img:"",
+ es:"Correction trop rapide d’une hypoNa : syndrome de démyélinisation osmotique. Correction trop rapide d’une hyperNa : œdème cérébral.",
+ ret:"HypoNa : max +10 mmol/L/24 h. HyperNa : 0,5 mmol/L/h si asymptomatique.",
+ q:[["Quel soluté pour une hyponatrémie avec convulsions?","NaCl 3 %, 150 mL en 20 min, à répéter au besoin."],["Pourquoi éviter le D5 % en post-opératoire?","L’ADH est élevée : l’eau libre est retenue → hyponatrémie."]],
+ src:"APP Œdème – Guide pratique de médecine interne, Néphrologie ch. 6, Guyton ch. 25."},
+vaptans:{n:"Tolvaptan et urée",k:"HYPONATRÉMIE · SIADH",s:"Antagoniste V2 (tolvaptan) et urée : options dans le SIADH.",
+ place:"SIADH : restriction hydrique en 1re ligne; 2e ligne : anse à faible dose + NaCl oral, ou urée. Tolvaptan, déméclocycline : inhibent l’effet de l’ADH.",
+ pt:"Vaptans : peu d’effet sur l’excrétion de Na → peu efficaces contre l’œdème.",
+ ma:"Tolvaptan : antagoniste du récepteur V2 de l’ADH (effet aquarétique).",
+ img:"",es:"Non détaillés dans les références fournies.",ret:"Ne pas corriger trop vite.",
+ q:[["Quel est le traitement de 1re ligne du SIADH?","La restriction hydrique (< 1,2 L/j)."]],
+ src:"APP Œdème – Guide pratique de médecine interne, Brenner & Rector ch. 8."},
+epo:{n:"Érythropoïétine (EPO) et darbépoïétine",k:"IRC · ANÉMIE",s:"Remplacent l’hormone manquante; cible Hb ≈ 110 g/L; fer au besoin.",
+ place:"Anémie normochrome normocytaire de l’IRC. Cible : Hb ≈ 110 g/L (100–115). Fer : apport adéquat, suppléments PO ou IV (surtout en hémodialyse).",
+ pt:"SC ou IV; dose ajustée selon la réponse. Darbépoïétine : demi-vie plus longue.",
+ ma:"Le rein sécrète l’EPO, qui stimule la production des GR par la moelle. En IRC, la production ↓. L’EPO humaine recombinante (gène intégré à une levure) remplace l’hormone manquante.",
+ img:"diapo43",
+ es:"Non détaillés dans les références fournies.",
+ ret:"L’hyperparathyroïdie peut aussi causer de l’anémie.",
+ q:[["Quelle est la principale cause d’anémie en IRC?","↓ production d’EPO."],["Quelle est la cible d’Hb?","≈ 110 g/L (100–115)."]],
+ src:"APÉ IR – Néphrologie ch. 10; APÉ Hématurie – Néphrologie ch. 2; APÉ Œdème – Précis ch. 23."},
+chelP:{n:"Chélateurs du phosphore",k:"IRC · HYPERPARATHYROÏDIE SECONDAIRE",s:"Sels de Ca, sévélamer, lanthane; à prendre avec les repas.",
+ place:"Hyperphosphatémie et HPT secondaire de l’IRC. Le carbonate de Ca ↑ aussi l’apport en Ca (hypocalcémie).",
+ pt:"Efficaces seulement s’ils sont pris avec les repas. Al(OH)₃ n’est plus recommandé en IRC (toxicité).",
+ ma:"Fixent le phosphore dans le tube digestif → ↓ absorption.",
+ img:"diapo44",
+ es:"Sels de Ca : hypercalcémie, calcifications. Sévélamer : troubles digestifs, acidose (HCl). Chélateurs au Mg : hypermagnésémie.",
+ ret:"Physiopathologie : ↑ P (+ FGF-23) et ↓ calcitriol → ↓ Ca → ↑ PTH.",
+ q:[["Quand prendre un chélateur du phosphore?","Avec les repas."],["Quel effet indésirable des sels de Ca?","Hypercalcémie et calcifications."]],
+ src:"APÉ Œdème – Précis ch. 23; APÉ IR – Néphrologie ch. 10."},
+vitd:{n:"Vitamine D active (calcitriol, alfacalcidol)",k:"IRC · HPT SECONDAIRE · HYPOCALCÉMIE",s:"Supprime la PTH et ↑ l’absorption de Ca; l’hypercalcémie limite la dose.",
+ place:"HPT secondaire et hypocalcémie de l’IRC. Supplément de 25-OH-D si déficit.",
+ pt:"En IRC, le rein ne fait plus la 1α-hydroxylation : on donne la forme active.",
+ ma:"Le complexe vitamine D–VDR supprime la transcription du gène de la PTH; ↑ absorption intestinale de Ca et de P → corrige l’hypocalcémie.",
+ img:"diapo44",
+ es:"Hypercalcémie et hyperphosphatémie (limitent la dose), d’autant plus avec les chélateurs calciques.",
+ ret:"Alternatives : analogues de la vitamine D, cinacalcet.",
+ q:[["Pourquoi donner la forme active en IRC?","Le rein ne fait plus la 1α-hydroxylation."],["Quel effet secondaire limite la dose?","L’hypercalcémie."]],
+ src:"APÉ Œdème – Précis ch. 23; APÉ IR – Néphrologie ch. 10, « Disorders of Calcium, Phosphate, and Magnesium »."},
+cinacalcet:{n:"Cinacalcet",k:"IRC · HPT SECONDAIRE",s:"Calcimimétique : ↑ sensibilité du CaSR → ↓ PTH.",
+ place:"HPT secondaire de l’IRC, alternative à la vitamine D quand l’hypercalcémie la limite.",
+ pt:"Interactions (CYP3A4).",
+ ma:"Se fixe au récepteur sensible au calcium (CaSR) de la parathyroïde → ↑ sa sensibilité au Ca → ↓ PTH pour une même calcémie.",
+ img:"diapo44",
+ es:"Hypocalcémie (parfois sévère), nausées, vomissements, ↑ P.",
+ ret:"Surveiller la calcémie.",
+ q:[["Quel récepteur le cinacalcet cible-t-il?","Le CaSR."],["Quel est son principal risque?","L’hypocalcémie."]],
+ src:"APÉ Œdème – Précis de pharmacologie, ch. 23."},
+chelK:{n:"Chélateurs du potassium",k:"IRC · HYPERKALIÉMIE",s:"Sulfonate de polystyrène sodique, cyclosilicate de zirconium sodique.",
+ place:"Hyperkaliémie de l’IRC, après le régime pauvre en K⁺ et la révision des Rx hyperkaliémiants. Cyclosilicate de zirconium sodique : efficace en urgence.",
+ pt:"Le traitement d’urgence (calcium IV, insuline + glucose, β₂-agonistes) n’est pas couvert par les références fournies.",
+ ma:"Sulfonate de polystyrène sodique : résine échangeuse de cations → ↓ absorption intestinale de K⁺. Cyclosilicate de zirconium sodique : chélateur de K⁺.",
+ img:"",es:"Non détaillés dans les références fournies.",ret:"D’abord : régime pauvre en K⁺.",
+ q:[["Comment agit le sulfonate de polystyrène sodique?","Résine échangeuse de cations : ↓ absorption intestinale de K⁺."]],
+ src:"APÉ IR – Néphrologie ch. 10; Tintinalli ch. 17 (mise à jour)."},
+bicarb:{n:"Bicarbonate de sodium",k:"IRC · ACIDOSE",s:"Corrige l’acidose métabolique de l’IRC, souvent associée à l’hyperkaliémie.",
+ place:"Acidose métabolique de l’IRC.",pt:"Voie orale.",ma:"Apport de base (bicarbonate).",img:"",
+ es:"Non détaillés dans les références fournies.",ret:"Acidose et hyperkaliémie vont souvent ensemble en IRC.",
+ q:[["Quel trouble acidobasique accompagne souvent l’hyperkaliémie en IRC?","L’acidose métabolique."]],
+ src:"APÉ IR – Néphrologie ch. 10."},
+contraste:{n:"Produits de contraste iodés",k:"MÉDICAMENT À RISQUE · IR",s:"Néphrotoxiques; risque ↑ si IR, myélome, diabète. Hydrater et réduire la dose.",
+ place:"Imagerie utile, à utiliser judicieusement : connaître la fonction rénale avant l’injection.",
+ pt:"Risque ↑ : IR préexistante, myélome multiple, diabète. IR grave : risque irréversible et examen peu utile (produit mal excrété). Risque allergique (asthme, allergies) : corticostéroïdes + antihistaminiques avant.",
+ ma:"Éliminés par filtration glomérulaire (> 98 %). Relation effet-dose; produits ioniques hyperosmolaires plus toxiques que les non ioniques. Mécanismes cellulaires non détaillés.",
+ img:"",
+ es:"IRA transitoire ou permanente (< 5 %); réactions allergiques (« allergie à l’iode » = réaction aux produits de contraste).",
+ ret:"Hydratation préalable abondante, produit non ionique, plus faible dose possible.",
+ q:[["Nommez trois facteurs de risque de néphropathie au contraste.","IR préexistante, myélome multiple, diabète."],["Nommez deux mesures de prévention.","Hydratation abondante; produit non ionique à la plus faible dose."]],
+ src:"APP Hématurie – Néphrologie ch. 5 « Méthodes d’exploration »."},
+tmp:{n:"TMP-SMX",k:"MÉDICAMENT À RISQUE · CRÉATININE",s:"Le triméthoprime ↑ la créatininémie sans ↓ réelle du DFG.",
+ place:"Médicament à reconnaître devant une ↑ légère de la créatininémie.",
+ pt:"Même effet : cimétidine, probénécide.",
+ ma:"Le triméthoprime inhibe la sécrétion tubulaire de créatinine au tubule proximal → ↓ élimination → légère ↑ de la créatininémie sans vraie ↓ du DFG.",
+ img:"",es:"Hyperkaliémie : mécanisme non détaillé dans les références fournies.",ret:"Créatinine ↑ ≠ toujours DFG ↓.",
+ q:[["Pourquoi la créatininémie monte-t-elle sous TMP-SMX?","Le triméthoprime bloque sa sécrétion tubulaire."]],
+ src:"APÉ IR – Le Médecin du Québec « Créatininémie élevée »."},
+siadhrx:{n:"Médicaments causant un SIADH",k:"MÉDICAMENTS EN CAUSE · HYPONATRÉMIE",s:"DDAVP, ISRS, carbamazépine, oxcarbazépine, cyclophosphamide, vincristine, opioïdes…",
+ place:"À rechercher devant une hyponatrémie isovolémique; éliminer la cause en premier.",
+ pt:"DDAVP; ISRS, phénothiazines, tricycliques, clozapine, ecstasy; carbamazépine, oxcarbazépine; cyclophosphamide, vincristine; opioïdes (morphine), nicotine; bromocriptine, chlorpropamide, IECA, oméprazole; ocytocine, vasopressine.",
+ ma:"↑ libération d’ADH ou ↑ son effet au tubule rénal → rétention d’eau → hyponatrémie hypo-osmotique isovolémique.",
+ img:"",es:"Hyponatrémie.",ret:"Post-op : stress, douleur, nausées et analgésiques ↑ l’ADH → éviter les solutés hypotoniques.",
+ q:[["Nommez deux antiépileptiques qui causent un SIADH.","Carbamazépine, oxcarbazépine."],["Quelle est la 1re mesure devant une hyponatrémie due à un ISRS?","Cesser le médicament en cause."]],
+ src:"APP Œdème – Guide pratique de médecine interne; Néphrologie ch. 6."},
+oedemerx:{n:"Médicaments causant de l’œdème",k:"MÉDICAMENTS EN CAUSE · HYPERVOLÉMIE",s:"AINS, corticostéroïdes, thiazolidinédiones, BCC dihydropyridines, prégabaline…",
+ place:"À rechercher à l’anamnèse; cesser les Rx qui retiennent le Na (AINS).",
+ pt:"Autres : hydralazine, minoxidil, clonidine, méthyldopa, α-bloquants, œstrogènes, progestatifs, cyclosporine, hormone de croissance.",
+ ma:"AINS : ↓ prostaglandines vasodilatatrices. Corticostéroïdes : ↑ réabsorption de Na⁺. Thiazolidinédiones : PPARγ → ↑ réabsorption de Na⁺ au tubule collecteur. BCC DHP : pression transmise aux capillaires. Prégabaline : mécanisme non décrit dans les références.",
+ img:"",es:"Œdème, rétention sodée, exacerbation d’IC (thiazolidinédiones).",ret:"Les vaptans ne traitent pas l’œdème.",
+ q:[["Comment les thiazolidinédiones causent-elles de l’œdème?","Activation de PPARγ → ↑ réabsorption de Na⁺ au tubule collecteur."]],
+ src:"APP Œdème – Harrison ch. 41, Brenner & Rector ch. 8; APÉ Œdème – Harrison."}
+};
+
+/* ---------------- PARCOURS ---------------- */
+const P = {
+hematurie:{label:"Hématurie",subs:{
+ lithiase:{l:"Lithiase",k:"PARCOURS THÉRAPEUTIQUE",t:"Lithiase urinaire",
+  lead:"Deux étapes : soulager et faire passer le calcul, puis prévenir la récidive selon le bilan. Choisis un médicament pour ouvrir sa fiche.",
+  note:"<b>Avant de commencer :</b> calcul urétéral < 8 mm et douleur soulagée par un antalgique oral → traitement conservateur. Des nausées réfractaires sont une indication d’intervention.",
+  steps:[{n:1,k:"PHASE AIGUË",t:"Favoriser l’expulsion",d:"Soulager la douleur et aider le calcul à passer.",items:[["","Analgésiques","Antalgique par voie orale; revenir si non soulagé"],["alpha","Alpha-1-bloquants","Tamsulosine · calculs distaux ≥ 5 mm · efficacité controversée"],["nifedipine","Nifédipine","Autre thérapie expulsive"]],f:"Filtrer l’urine. L’hydratation forcée est inutile. Antiémétiques : aucune molécule précise dans les références."},
+         {n:2,k:"APRÈS L’ÉPISODE",t:"Prévenir la récidive",d:"Choisir selon l’anomalie métabolique trouvée.",items:[["thiazides","Thiazides","Hypercalciurie"],["citrate","Citrate de potassium","Hypocitraturie · calculs d’acide urique"],["allopurinol","Allopurinol","Hyperuricosurie"]],f:"Pour tous : apports liquidiens pour ≈ 2,5 L d’urine/j, diète faible en Na."}],
+  src:"APP Hématurie – ch. 15; Comprehensive Clinical Nephrology ch. 63; APÉ Hématurie – Shastri et al., AJKD 2023."},
+ gn:{l:"Glomérulonéphrite",k:"PARCOURS THÉRAPEUTIQUE",t:"Glomérulonéphrites",
+  lead:"Le traitement combine des mesures symptomatiques pour tous et un traitement spécifique selon la lésion.",
+  note:"<b>À retenir :</b> les anomalies urinaires isolées ne justifient pas forcément un traitement. L’inhibition du SRAA est la pierre angulaire du traitement des maladies glomérulaires.",
+  steps:[{n:1,k:"POUR TOUS",t:"Traitement symptomatique",d:"Protéger le rein et contrôler l’œdème et la TA.",items:[["ieca","IECA ou ARA","↓ protéinurie, retardent l’IR terminale"],["anse","Diurétiques","Avec restriction sodée"],["","Anticoagulothérapie","Syndrome néphrotique à risque thromboembolique"],["","Vaccination préventive","Risque infectieux du syndrome néphrotique"]]},
+         {n:2,k:"SELON LA LÉSION",t:"Traitement spécifique",d:"Agir sur le mécanisme immunologique.",items:[["cortico","Corticostéroïdes","LGM, HSF, GN rapidement progressive, membraneuse, lupus"],["immuno","Immunosuppresseurs et rituximab","Associés aux corticoïdes · anti-CD20"]],f:"GN rapidement progressive : traitement précoce et énergique ± échanges plasmatiques."}],
+  src:"APÉ Hématurie / APÉ IR – Néphrologie ch. 11 « Glomérulopathies »."},
+ hbp:{l:"HBP",k:"PARCOURS THÉRAPEUTIQUE",t:"Hyperplasie bénigne de la prostate",
+  lead:"Expliquer au patient : un médicament relâche le muscle (problème dynamique), l’autre réduit le volume de la prostate (problème mécanique).",
+  note:"<b>Chirurgie d’emblée si :</b> rétention urinaire, uropathie obstructive (IR), infections urinaires à répétition, calculs vésicaux, incontinence par trop-plein, hématurie récidivante.",
+  steps:[{n:1,k:"D’ABORD",t:"Observation",d:"Symptômes légers sans complication.",items:[]},
+         {n:2,k:"TRAITEMENT MÉDICAL",t:"En premier lieu",d:"Selon le type de problème.",items:[["alpha","Alpha-1-bloquants","Problème « dynamique »"],["ari","Inhibiteurs de la 5-α-réductase","Problème « mécanique » · ↓ APS ≈ 50 %"]]},
+         {n:3,k:"ENSUITE",t:"Interventions",d:"Non chirurgical (thermothérapie, ultrasons focalisés) ou chirurgical (prostatectomie transurétrale ou ouverte, laser).",items:[]}],
+  src:"APP Hématurie – ch. 17 « Tumeurs urologiques »; Le Médecin du Québec (APS)."},
+ pseudo:{l:"Pseudo-hématurie et tabac",k:"RECONNAÎTRE",t:"Pseudo-hématurie, tabac et corticostéroïdes",
+  lead:"Une urine rouge n’est pas toujours une hématurie : l’examen microscopique confirme la présence de GR.",
+  html:`<div class="steps"><div class="card"><div class="kick">URINE ROUGE SANS GLOBULES ROUGES</div><h3>Substances en cause</h3><ul class="l"><li><b>Betteraves</b></li><li><b>Diphénylhydantoïne</b> (phénytoïne)</li><li><b>Méthyldopa</b></li><li><b>Colorants alimentaires</b></li></ul><p style="margin-top:12px">Autres causes : hémoglobine (hémolyse), myoglobine (lyse musculaire), plus rarement porphyrines.</p></div>
+  <div class="card"><div class="kick">NE PAS CONFONDRE</div><h3>Autres colorations</h3><table><tr><th>Couleur</th><th>Exemples</th></tr><tr><td><span class="sw" style="background:#f2a63b"></span>Jaune foncé / orange</td><td>Colorants, carottes, riboflavine, nitrofurantoïne</td></tr><tr><td><span class="sw" style="background:#8b5e3c"></span>Brune</td><td>Composés quinolés, méthyldopa, lévodopa</td></tr><tr><td><span class="sw" style="background:#4f9a8f"></span>Bleue / verte</td><td>Vitamines du complexe B</td></tr><tr><td><span class="sw" style="background:#2b3a3b"></span>Noire</td><td>Alcaptonurie</td></tr></table></div>
+  <div class="card"><div class="kick">ARRÊT TABAGIQUE</div><h3>Pourquoi en parler</h3><p>Le tabagisme est le facteur de risque le plus répandu du cancer de la vessie (risque 3 à 6 fois plus élevé); il est aussi associé au cancer du rein.</p><div class="alert">Pharmacothérapie de cessation : non couverte par les références fournies.</div></div></div>`,
+  src:"APÉ Hématurie – Néphrologie ch. 4 « Analyse des urines »; APP Hématurie – ch. 17."}
+}},
+oedeme:{label:"Œdème et natrémie",subs:{
+ hyper:{l:"Hypervolémie",k:"PARCOURS THÉRAPEUTIQUE",t:"Hypervolémie et œdème",
+  lead:"Traiter la cause, restreindre le sel, puis diurétiques. Choisis un médicament pour ouvrir sa fiche.",
+  note:"<b>Avant de commencer :</b> rechercher et cesser les médicaments qui retiennent le Na (AINS, corticostéroïdes, thiazolidinédiones, BCC dihydropyridines…). La restriction sodée (< 100 mmol/j) est nécessaire à l’effet des diurétiques; restriction hydrique seulement si hyponatrémie.",
+  steps:[{n:1,k:"PREMIÈRE ÉTAPE",t:"Diurétique de l’anse",d:"Réduction progressive de l’œdème.",items:[["anse","Diurétiques de l’anse","Furosémide · les plus prescrits"],["oedemerx","Médicaments en cause","À retirer"]]},
+         {n:2,k:"SI RÉSISTANCE",t:"Ajouter un 2ᵉ segment",d:"↑ dose, voie IV, ou blocage séquentiel du néphron.",items:[["thiazides","Thiazide (métolazone)","Synergie avec l’anse"],["amiloride","Épargneur de K⁺","Évite l’hypokaliémie"]],f:"Vaptans : peu efficaces contre l’œdème."},
+         {n:3,k:"SELON LA CAUSE",t:"Traitements ciblés",d:"Cirrhose et IC à FE réduite.",items:[["spiro","Spironolactone","Cirrhose avec ascite (± furosémide); IC"],["ieca","IECA / ARA","IC à FE réduite"],["sglt2","iSGLT2","IC : léger effet diurétique, ↓ mortalité"]]}],
+  src:"APÉ Œdème – Précis ch. 23; APP Œdème – Brenner & Rector ch. 8, Harrison ch. 41."},
+ hypo:{l:"Hyponatrémie",k:"PARCOURS THÉRAPEUTIQUE",t:"Hyponatrémie",
+  lead:"La gravité des symptômes décide de l’urgence; la volémie décide du traitement.",
+  note:"<b>Démyélinisation osmotique :</b> risque si correction trop rapide, surtout Na < 120 mmol/L, hypoNa > 48 h, hypoK, malnutrition, cirrhose, alcoolisme. Max +10 mmol/L/24 h.",
+  steps:[{n:1,k:"SYMPTÔMES GRAVES OU MODÉRÉS",t:"Remonter le Na de 5 mmol/L",d:"Convulsions, coma, vomissements…",items:[["solutes","NaCl 3 %","150 mL en 20 min, à répéter si graves"]]},
+         {n:2,k:"SELON LA VOLÉMIE",t:"Traitement de fond",d:"Cesser d’abord les solutés et Rx non essentiels en cause.",items:[["solutes","Hypovolémique : NaCl 0,9 %",""],["anse","Hypervolémique : furosémide","+ restriction hydrosodée"],["vaptans","SIADH : restriction hydrique","< 1,2 L/j → anse + NaCl ou urée; tolvaptan"]]},
+         {n:3,k:"CAUSE MÉDICAMENTEUSE",t:"Retirer le Rx",d:"Éliminer la cause en premier.",items:[["thiazides","Thiazides","Arrêt + réhydratation lente"],["siadhrx","Rx causant un SIADH","ISRS, carbamazépine, opioïdes…"],["ddavp","DDAVP","Cause de SIADH"]]}],
+  extra:`<div class="alert"><b>Correction trop rapide?</b> > 10 mmol/L en 24 h : cesser le traitement actif; avec un expert, D5 % et/ou DDAVP.</div>`,
+  src:"APP Œdème – Guide pratique de médecine interne, Néphrologie ch. 6."},
+ hypern:{l:"Hypernatrémie",k:"PARCOURS THÉRAPEUTIQUE",t:"Hypernatrémie",
+  lead:"Calculer le déficit en eau, choisir le soluté selon la volémie, puis traiter la cause.",
+  note:"<b>Déficit en eau (L) = 0,5</b> (0,4 si femme) <b>× poids idéal × [(Na⁺/140) − 1].</b> Vitesse : 0,5 mmol/L/h si asymptomatique (risque d’œdème cérébral); 0,5–1 mmol/L/h si symptomatique, ≤ 12 mmol/L/24 h.",
+  steps:[{n:1,k:"CORRIGER LE DÉFICIT",t:"Choisir le soluté",d:"Natrémie aux 2–4 h au début.",items:[["solutes","Eu- ou hypervolémique","Eau libre, D5 % et/ou NaCl 0,45 %"],["solutes","Hypovolémique","NaCl 0,9 % d’abord, puis 0,45 % / D5 %"]]},
+         {n:2,k:"TRAITER LA CAUSE",t:"Diabète insipide et Rx",d:"Épreuve au DDAVP pour distinguer central et néphrogénique.",items:[["ddavp","DI central : DDAVP",""],["lithium","DI néphrogénique : lithium","Amiloride, thiazide, diète faible en Na"],["anse","Furosémide, diurèse osmotique","Mannitol, iSGLT2"]]}],
+  src:"APP Œdème – Guide pratique de médecine interne, Néphrologie ch. 6, Guyton ch. 25 et 29."},
+ es:{l:"Effets secondaires des diurétiques",k:"SÉCURITÉ",t:"Effets secondaires des diurétiques",
+  lead:"Tableau-résumé; chaque classe a sa fiche.",
+  html:`<div class="card"><table><tr><th>Effet secondaire</th><th>Classes en cause</th></tr>
+  <tr><td>Hypovolémie (hypoTA, étourdissements, IR prérénale)</td><td>Toutes, selon la dose</td></tr><tr><td><b>Hypokaliémie</b> (la plus fréquente)</td><td>Anse, thiazides</td></tr><tr><td><b>Hyperkaliémie</b></td><td>Épargneurs de K⁺</td></tr><tr><td><b>Hyponatrémie</b></td><td>Thiazides surtout</td></tr><tr><td>Hypernatrémie</td><td>Osmotiques</td></tr><tr><td><b>Hypercalcémie</b></td><td>Thiazides (l’anse ↑ la calciurie)</td></tr><tr><td>Hypomagnésémie, alcalose métabolique, hyperuricémie</td><td>Anse, thiazides</td></tr><tr><td><b>Ototoxicité</b></td><td>Anse (acide éthacrynique)</td></tr><tr><td>Allergie, néphrite interstitielle</td><td>Dérivés des sulfamides</td></tr><tr><td>Gynécomastie / lithiase</td><td>Spironolactone / triamtérène</td></tr></table>
+  <p style="margin-top:14px">Au quotidien : diurèse rapide et marquée après le furosémide; restriction hydrique de 800 à 1 200 mL/j selon la situation (« on oublie souvent de limiter l’ingestion d’eau »); le non-respect de la diète sodée cause une résistance aux diurétiques.</p></div>`,
+  src:"APÉ Œdème – Précis de pharmacologie, ch. 23 (tableau 23.4); APP Œdème – Brenner & Rector ch. 8, Néphrologie ch. 6."}
+}},
+ir:{label:"Insuffisance rénale",subs:{
+ hyperk:{l:"Hyperkaliémie",k:"PARCOURS THÉRAPEUTIQUE",t:"Hyperkaliémie de l’IRC",
+  lead:"D’abord le régime et les médicaments, puis les chélateurs.",
+  note:"<b>Urgence :</b> le calcium IV, l’insuline + glucose et les β₂-agonistes ne sont pas couverts par les références fournies.",
+  steps:[{n:1,k:"D’ABORD",t:"Régime et révision des Rx",d:"Régime pauvre en K⁺; limiter les Rx hyperkaliémiants.",items:[["ains","AINS","Contre-indiqués"],["ieca","IECA / ARA","À soupeser"],["spiro","Spironolactone","Prudence en IR"],["tmp","TMP-SMX","Effet sur la créatinine"]]},
+         {n:2,k:"ENSUITE",t:"Éliminer le K⁺",d:"Selon la situation.",items:[["chelK","Chélateurs du K⁺","Résine échangeuse; cyclosilicate de zirconium"],["bicarb","Bicarbonate de Na PO","Acidose de l’IRC"]]}],
+  src:"APÉ IR – Néphrologie ch. 10; Tintinalli ch. 17."},
+ anemie:{l:"Anémie",k:"PARCOURS THÉRAPEUTIQUE",t:"Anémie de l’IRC",
+  lead:"Anémie normochrome normocytaire causée surtout par une ↓ de production d’EPO.",
+  note:"<b>Cible :</b> Hb ≈ 110 g/L (100–115). Les toxines urémiques ↓ aussi la survie des GR; l’hyperparathyroïdie peut aggraver l’anémie.",
+  steps:[{n:1,k:"REMPLACER L’HORMONE",t:"Agents stimulant l’érythropoïèse",d:"SC ou IV, dose ajustée selon la réponse.",items:[["epo","EPO / darbépoïétine","Darbépoïétine : demi-vie plus longue"]]},
+         {n:2,k:"EN PARALLÈLE",t:"Réserves en fer",d:"Apport adéquat; suppléments PO ou IV (surtout en hémodialyse).",items:[["","Fer","PO ou IV"]]}],
+  src:"APÉ IR – Néphrologie ch. 10."},
+ os:{l:"Calcium, phosphore, PTH",k:"PARCOURS THÉRAPEUTIQUE",t:"Hyperparathyroïdie secondaire et hypocalcémie",
+  lead:"↑ phosphore (+ FGF-23) et ↓ calcitriol → ↓ Ca → ↑ PTH.",
+  note:"<b>Hypocalcémie :</b> carbonate de calcium + vitamine D active. Attention à l’hypercalcémie, qui limite la dose.",
+  steps:[{n:1,k:"CONTRÔLER LE PHOSPHORE",t:"Chélateurs",d:"Avec les repas.",items:[["chelP","Chélateurs du phosphore","Sels de Ca, sévélamer, lanthane"]]},
+         {n:2,k:"SUPPRIMER LA PTH",t:"Vitamine D active",d:"Forme active, car le rein ne fait plus la 1α-hydroxylation.",items:[["vitd","Calcitriol, alfacalcidol","VDR → ↓ gène de la PTH"]]},
+         {n:3,k:"ALTERNATIVE",t:"Calcimimétique",d:"Si l’hypercalcémie limite la vitamine D.",items:[["cinacalcet","Cinacalcet","CaSR → ↓ PTH"]]}],
+  src:"APÉ Œdème – Précis ch. 23; APÉ IR – Néphrologie ch. 10."},
+ prot:{l:"Protéinurie",k:"PARCOURS THÉRAPEUTIQUE",t:"Protéinurie et néphroprotection",
+  lead:"↓ la pression intraglomérulaire pour ↓ la protéinurie et ralentir l’IRC.",
+  note:"<b>À retenir :</b> l’HTA est le 1er facteur modifiable; atteindre la cible de TA compte plus que le choix de l’agent.",
+  steps:[{n:1,k:"PREMIER CHOIX",t:"Bloquer le SRAA",d:"Diabétique avec microalbuminurie/protéinurie, ou non diabétique avec protéinurie.",items:[["ieca","IECA ou ARA","ES principal : hyperkaliémie"]]},
+         {n:2,k:"EN AJOUT",t:"Autres options",d:"Selon le profil.",items:[["sglt2","iSGLT2","↓ hyperfiltration et albuminurie"],["spiro","Finérénone","Ralentit l’IRC du diabète"],["anse","Restriction sodée + diurétiques","Syndrome néphrotique"]],f:"Restriction protéique; traitement spécifique de la glomérulopathie."}],
+  src:"APÉ Œdème – Précis ch. 23, Renal Physiology; APÉ IR – Néphrologie ch. 10–11; APP Œdème – Brenner & Rector ch. 8."},
+ rx:{l:"Médicaments et rein",k:"SÉCURITÉ",t:"Ajuster, retirer, éduquer",
+  lead:"Environ 1/3 des médicaments sont éliminés surtout par le rein.",
+  note:"<b>État instable (fièvre, diarrhée, saignement) :</b> hydrater; cesser temporairement les IECA/ARA si déshydraté; éviter les AINS.",
+  steps:[{n:1,k:"↓ DFG OU ↑ CRÉATININE",t:"Reconnaître l’effet",d:"Dynamique artériolaire ou sécrétion tubulaire.",items:[["ieca","IECA / ARA","Dilatation efférente"],["ains","AINS","Vasoconstriction afférente"],["tmp","TMP-SMX","↓ sécrétion de créatinine"]]},
+         {n:2,k:"NÉPHROTOXIQUES",t:"Retirer ou éviter",d:"Agents à risque en IRC.",items:[["contraste","Produits de contraste","Hydrater, non ionique, faible dose"],["lithium","Lithium",""],["","Amphotéricine","Néphrotoxique"]]},
+         {n:3,k:"AJUSTER",t:"Doses et hypercalcémie",d:"DFG brut (mL/min) = DFGe × SC / 1,73, ou Cockcroft-Gault; prendre la valeur la plus prudente. Ex. : aminosides, céphalosporines, quinolones, metformine, aténolol.",items:[["vitd","Vitamine D active","Hypercalcémie"],["thiazides","Thiazides","Hypercalcémie; peu efficaces si DFG < 30"]]}],
+  extra:`<div class="alert"><b>Éducation :</b> l’arrêt du tabac ralentit la progression de l’IRC (en dialyse, risque de décès +52 %); diète K⁺, P, Na et protéines avec un ou une nutritionniste; chélateurs avec les repas. Vaccination influenza/pneumocoque : non couverte par les références.</div>`,
+  src:"APÉ IR – Néphrologie ch. 10–11, Le Médecin du Québec, Brenner & Rector ch. 84; APP Hématurie – ch. 5."}
+}}
+};
+
+/* ---------------- RENDU ---------------- */
+const view=document.getElementById('view'), tabsEl=document.getElementById('tabs');
+const TABS=[["hematurie","Hématurie"],["oedeme","Œdème et natrémie"],["ir","Insuffisance rénale"],["fiches","Fiches"]];
+let state={tab:"hematurie",sub:{},from:null};
+try{const s=JSON.parse(localStorage.getItem('msp216')||'null');if(s&&s.sub)state.sub=s.sub}catch(e){}
+const save=()=>{try{localStorage.setItem('msp216',JSON.stringify({sub:state.sub}))}catch(e){}};
+
+function drugBtn([id,name,sub]){
+  if(!id) return `<div class="drug plain"><span><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span></div>`;
+  return `<button class="drug" data-f="${id}"><span><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span><span class="go">Voir la fiche</span></button>`;
+}
+function renderTabs(active){
+  tabsEl.innerHTML=TABS.map(([id,l])=>`<button class="tab" role="tab" aria-selected="${id===active}" data-t="${id}">${l}</button>`).join('');
+}
+function renderPath(tab){
+  const p=P[tab]; const keys=Object.keys(p.subs); const cur=state.sub[tab]&&p.subs[state.sub[tab]]?state.sub[tab]:keys[0];
+  const s=p.subs[cur];
+  let h=`<nav class="tabs sub" aria-label="Situations">${keys.map(k=>`<button class="tab" aria-selected="${k===cur}" data-s="${k}">${p.subs[k].l}</button>`).join('')}</nav>`;
+  h+=`<div class="kick">${s.k}</div><h2>${s.t}</h2><p class="lead">${s.lead}</p>`;
+  if(s.note) h+=`<div class="note">${s.note}</div>`;
+  if(s.steps) h+=`<div class="steps">${s.steps.map(st=>`<div class="card"><div class="stepn"><span class="dot">${st.n}</span><span class="kick">${st.k}</span></div><h3>${st.t}</h3><p>${st.d}</p>${st.items.map(drugBtn).join('')}${st.f?`<div class="foot">${st.f}</div>`:''}</div>`).join('')}</div>`;
+  if(s.html) h+=s.html;
+  if(s.extra) h+=s.extra;
+  h+=`<div class="src">${s.src.replace(/\.$/,"")}. Outil de révision, non protocole de prescription.</div>`;
+  view.innerHTML=h;
+}
+function renderFiche(id){
+  const d=D[id]; if(!d){location.hash='fiches';return}
+  const back=state.from||'fiches'; const backL=(TABS.find(t=>t[0]===back)||TABS[3])[1];
+  view.innerHTML=`<div class="fiche"><button class="btn" data-t="${back}">Retour à ${backL}</button>
+  <div class="kick" style="margin-top:16px">${d.k}</div><h2>${d.n}</h2>
+  <div class="card"><div class="kick">UTILITÉ CLINIQUE</div><h3>Place dans le traitement</h3><p>${d.place}</p><div class="box"><b>Selon le patient :</b> ${d.pt}</div></div>
+  <div class="card"><div class="kick">COMPRENDRE</div><h3>Mode d’action</h3><p>${d.ma}</p>${d.img?`<figure><img src="images/${d.img}.jpg" alt="Diapositive du PowerPoint MSP 216 sur ${d.n}" loading="lazy"><figcaption>Diapositive ${d.img.replace('diapo','')} du PowerPoint de révision MSP 216.</figcaption></figure>`:''}</div>
+  <div class="card"><div class="kick">SÉCURITÉ</div><h3>Effets indésirables</h3><p>${d.es}</p><div class="retenir"><b>À retenir :</b> ${d.ret}</div></div>
+  <div class="card"><div class="kick">AUTOÉVALUATION</div><h3>Questions de compréhension</h3><p>Réponds d’abord, puis ouvre chaque question pour vérifier.</p>${d.q.map(([q,a])=>`<details><summary>${q}</summary><div>${a}</div></details>`).join('')}</div>
+  <div class="src">Sources : ${d.src} Outil de révision, non protocole de prescription.</div></div>`;
+  window.scrollTo({top:0});
+}
+function renderFiches(){
+  view.innerHTML=`<div class="kick">RÉPERTOIRE</div><h2>Fiches de médicaments</h2><p class="lead">Recherchez un médicament ou ouvrez sa fiche pour retrouver sa place, son mécanisme et ses effets indésirables.</p>
+  <input type="search" id="q" placeholder="Rechercher un médicament" aria-label="Rechercher un médicament"><div class="grid" id="g"></div>`;
+  const g=document.getElementById('g'), q=document.getElementById('q');
+  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const draw=()=>{const t=norm(q.value);const list=Object.entries(D).filter(([id,d])=>norm(d.n+' '+d.k+' '+d.s).includes(t));
+    g.innerHTML=list.length?list.map(([id,d])=>`<div class="card"><div class="kick">${d.k}</div><h3 style="font-size:19px">${d.n}</h3><p>${d.s}</p><a data-f="${id}" tabindex="0" role="button">${d.n}</a></div>`).join(''):'<p class="empty">Aucun médicament ne correspond à cette recherche.</p>'};
+  q.addEventListener('input',draw); draw();
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('fiche-')){renderTabs(state.from||'fiches');renderFiche(h.slice(6));return}
+  const tab=TABS.some(t=>t[0]===h)?h:'hematurie'; state.tab=tab; renderTabs(tab);
+  if(tab==='fiches') renderFiches(); else renderPath(tab);
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'); if(f){state.from=state.tab;location.hash='fiche-'+f.dataset.f;return}
+  const t=e.target.closest('[data-t]'); if(t){location.hash=t.dataset.t;if(t.dataset.t===state.tab&&!location.hash.startsWith('#fiche'))route();return}
+  const s=e.target.closest('[data-s]'); if(s){state.sub[state.tab]=s.dataset.s;save();renderPath(state.tab)}
+});
+document.addEventListener('keydown',e=>{const f=e.target.closest&&e.target.closest('a[data-f]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();f.click()}});
+window.addEventListener('hashchange',route); route();
+}
+</script>
+</body>
+</html>
